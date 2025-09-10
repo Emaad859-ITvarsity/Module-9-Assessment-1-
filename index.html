@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Countdown Timer</title>
+  <link rel="stylesheet" href="timer.css">
+</head>
+<body>
+  <div class="timer-container">
+    <h1>⏳ Countdown Timer</h1>
+    <div class="timer-display" id="display">00:00</div>
+    <div class="timer-inputs">
+      <input type="number" id="minutes" min="0" max="99" placeholder="MM">
+      <span>:</span>
+      <input type="number" id="seconds" min="0" max="59" placeholder="SS">
+    </div>
+    <div class="timer-buttons">
+      <button onclick="startTimer()">Start</button>
+      <button onclick="pauseTimer()">Pause</button>
+      <button onclick="resetTimer()">Reset</button>
+    </div>
+    <div id="done-message"></div>
+  </div>
+  <script>
+    let timer;
+    let totalSeconds = 0;
+    let paused = false;
+
+    function updateDisplay() {
+      const min = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+      const sec = String(totalSeconds % 60).padStart(2, '0');
+      document.getElementById('display').textContent = `${min}:${sec}`;
+    }
+
+    function startTimer() {
+      if (!paused) {
+        const min = parseInt(document.getElementById('minutes').value) || 0;
+        const sec = parseInt(document.getElementById('seconds').value) || 0;
+        totalSeconds = min * 60 + sec;
+        if (totalSeconds <= 0) return;
+        document.getElementById('done-message').textContent = '';
+      }
+      paused = false;
+      updateDisplay();
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (totalSeconds > 0) {
+          totalSeconds--;
+          updateDisplay();
+        } else {
+          clearInterval(timer);
+          document.getElementById('done-message').textContent = '⏰ Time\'s up!';
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      paused = true;
+      clearInterval(timer);
+    }
+
+    function resetTimer() {
+      clearInterval(timer);
+      totalSeconds = 0;
+      paused = false;
+      updateDisplay();
+      document.getElementById('minutes').value = '';
+      document.getElementById('seconds').value = '';
+      document.getElementById('done-message').textContent = '';
+    }
+
+    // Initialize display
+    updateDisplay();
+  </script>
+</body>
+</html>
